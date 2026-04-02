@@ -1,0 +1,242 @@
+{% extends 'generic/object.html' %}
+{% load render_table from django_tables2 %}
+{% load helpers %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col col-md-6">
+        <div class="card">
+            <h5 class="card-header">Cross-Connect Details</h5>
+            <div class="card-body">
+                <table class="table table-hover attr-table">
+                    <tr>
+                        <th scope="row">Reference</th>
+                        <td>{{ object.reference }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Customer/Tenant</th>
+                        <td>
+                            {% if object.tenant %}
+                                <a href="{{ object.tenant.get_absolute_url }}">{{ object.tenant }}</a>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Operator/Provider</th>
+                        <td>
+                            {% if object.provider %}
+                                <a href="{{ object.provider.get_absolute_url }}">{{ object.provider }}</a>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Site</th>
+                        <td><a href="{{ object.site.get_absolute_url }}">{{ object.site }}</a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Location/MMR</th>
+                        <td>
+                            {% if object.location %}
+                                <a href="{{ object.location.get_absolute_url }}">{{ object.location }}</a>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Type</th>
+                        <td>{{ object.get_type_display }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Capacity</th>
+                        <td>{{ object.get_capacity_display }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Status</th>
+                        <td><span class="badge bg-{{ object.get_status_color }}">{{ object.get_status_display }}</span></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col col-md-6">
+        <div class="card">
+            <h5 class="card-header">Dates & Costs</h5>
+            <div class="card-body">
+                <table class="table table-hover attr-table">
+                    <tr>
+                        <th scope="row">Order Date</th>
+                        <td>{{ object.order_date|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Delivery Date</th>
+                        <td>{{ object.delivery_date|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Monthly Cost (MRC)</th>
+                        <td>{{ object.monthly_cost|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">One-Time Cost (NRC)</th>
+                        <td>{{ object.one_time_cost|default:"—" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        {% if object.comments %}
+        <div class="card mt-3">
+            <h5 class="card-header">Comments</h5>
+            <div class="card-body">
+                {{ object.comments|render_markdown }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col col-md-12">
+        <div class="card">
+            <h5 class="card-header">Endpoints</h5>
+            <div class="card-body">
+                {% if endpoints %}
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Side</th>
+                                <th>Type</th>
+                                <th>Rack</th>
+                                <th>Position</th>
+                                <th>Port Label</th>
+                                <th>Patch Label</th>
+                                <th>Cable Color</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for endpoint in endpoints %}
+                            <tr>
+                                <td><a href="{{ endpoint.get_absolute_url }}">Side {{ endpoint.side|upper }}</a></td>
+                                <td>{{ endpoint.get_endpoint_type_display }}</td>
+                                <td>
+                                    {% if endpoint.rack %}
+                                        <a href="{{ endpoint.rack.get_absolute_url }}">{{ endpoint.rack }}</a>
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ endpoint.rack_position|default:"—" }}</td>
+                                <td>{{ endpoint.port_label|default:"—" }}</td>
+                                <td>{{ endpoint.patch_label|default:"—" }}</td>
+                                <td>{{ endpoint.cable_color|default:"—" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted">No endpoints defined</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if work_orders %}
+<div class="row mt-3">
+    <div class="col col-md-12">
+        <div class="card">
+            <h5 class="card-header">Recent Work Orders</h5>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Order Number</th>
+                            <th>Technician</th>
+                            <th>Action</th>
+                            <th>Scheduled</th>
+                            <th>Completed</th>
+                            <th>Validated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for wo in work_orders %}
+                        <tr>
+                            <td><a href="{{ wo.get_absolute_url }}">{{ wo.order_number }}</a></td>
+                            <td>{{ wo.technician|default:"—" }}</td>
+                            <td>{{ wo.get_action_display }}</td>
+                            <td>{{ wo.scheduled_date|default:"—" }}</td>
+                            <td>{{ wo.completed_date|default:"—" }}</td>
+                            <td>
+                                {% if wo.is_validated %}
+                                    <span class="badge bg-success">Yes</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">No</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if billing_records %}
+<div class="row mt-3">
+    <div class="col col-md-12">
+        <div class="card">
+            <h5 class="card-header">Recent Billing Records</h5>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Billing Period</th>
+                            <th>Provider</th>
+                            <th>Monthly Charge</th>
+                            <th>Expected</th>
+                            <th>Actual</th>
+                            <th>Variance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for br in billing_records %}
+                        <tr>
+                            <td><a href="{{ br.get_absolute_url }}">{{ br.billing_start_date }}</a></td>
+                            <td>
+                                {% if br.provider %}
+                                    <a href="{{ br.provider.get_absolute_url }}">{{ br.provider }}</a>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ br.monthly_charge|default:"—" }}</td>
+                            <td>{{ br.expected_charge|default:"—" }}</td>
+                            <td>{{ br.actual_charge|default:"—" }}</td>
+                            <td>
+                                {% if br.variance %}
+                                    {% if br.variance > 0 %}
+                                        <span class="text-danger">+{{ br.variance }}</span>
+                                    {% elif br.variance < 0 %}
+                                        <span class="text-success">{{ br.variance }}</span>
+                                    {% else %}
+                                        {{ br.variance }}
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'generic/object.html' %}
+{% load helpers %}
+
+{% block content %}
+<div class="row">
+    <div class="col col-md-6">
+        <div class="card">
+            <h5 class="card-header">Work Order Details</h5>
+            <div class="card-body">
+                <table class="table table-hover attr-table">
+                    <tr>
+                        <th scope="row">Order Number</th>
+                        <td>{{ object.order_number }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Cross-Connect</th>
+                        <td><a href="{{ object.crossconnect.get_absolute_url }}">{{ object.crossconnect.reference }}</a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Technician</th>
+                        <td>{{ object.technician|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Action</th>
+                        <td>{{ object.get_action_display }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Scheduled Date</th>
+                        <td>{{ object.scheduled_date|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Completed Date</th>
+                        <td>{{ object.completed_date|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Validated</th>
+                        <td>
+                            {% if object.is_validated %}
+                                <span class="badge bg-success">Yes</span>
+                            {% else %}
+                                <span class="badge bg-secondary">No</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Photo</th>
+                        <td>
+                            {% if object.photo_url %}
+                                <a href="{{ object.photo_url }}" target="_blank">View Photo</a>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col col-md-6">
+        {% if object.before_state %}
+        <div class="card">
+            <h5 class="card-header">Before State</h5>
+            <div class="card-body">
+                <pre>{{ object.before_state }}</pre>
+            </div>
+        </div>
+        {% endif %}
+        {% if object.after_state %}
+        <div class="card {% if object.before_state %}mt-3{% endif %}">
+            <h5 class="card-header">After State</h5>
+            <div class="card-body">
+                <pre>{{ object.after_state }}</pre>
+            </div>
+        </div>
+        {% endif %}
+        {% if object.comments %}
+        <div class="card mt-3">
+            <h5 class="card-header">Comments</h5>
+            <div class="card-body">
+                {{ object.comments|render_markdown }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

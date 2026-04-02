@@ -1,0 +1,79 @@
+{% extends 'generic/object.html' %}
+{% load helpers %}
+
+{% block content %}
+<div class="row">
+    <div class="col col-md-6">
+        <div class="card">
+            <h5 class="card-header">Endpoint Details</h5>
+            <div class="card-body">
+                <table class="table table-hover attr-table">
+                    <tr>
+                        <th scope="row">Cross-Connect</th>
+                        <td><a href="{{ object.crossconnect.get_absolute_url }}">{{ object.crossconnect.reference }}</a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Side</th>
+                        <td>Side {{ object.side|upper }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Endpoint Type</th>
+                        <td>{{ object.get_endpoint_type_display }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Rack</th>
+                        <td>
+                            {% if object.rack %}
+                                <a href="{{ object.rack.get_absolute_url }}">{{ object.rack }}</a>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Rack Position</th>
+                        <td>{{ object.rack_position|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Port Label</th>
+                        <td>{{ object.port_label|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Patch Label</th>
+                        <td>{{ object.patch_label|default:"—" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col col-md-6">
+        <div class="card">
+            <h5 class="card-header">Cable Details</h5>
+            <div class="card-body">
+                <table class="table table-hover attr-table">
+                    <tr>
+                        <th scope="row">Cable Length</th>
+                        <td>{{ object.cable_length|default:"—" }}{% if object.cable_length %} m{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Cable Color</th>
+                        <td>{{ object.cable_color|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Polarity</th>
+                        <td>{{ object.polarity|default:"—" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        {% if object.comments %}
+        <div class="card mt-3">
+            <h5 class="card-header">Comments</h5>
+            <div class="card-body">
+                {{ object.comments|render_markdown }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

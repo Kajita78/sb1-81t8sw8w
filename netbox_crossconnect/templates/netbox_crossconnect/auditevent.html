@@ -1,0 +1,68 @@
+{% extends 'generic/object.html' %}
+{% load helpers %}
+
+{% block content %}
+<div class="row">
+    <div class="col col-md-6">
+        <div class="card">
+            <h5 class="card-header">Audit Event Details</h5>
+            <div class="card-body">
+                <table class="table table-hover attr-table">
+                    <tr>
+                        <th scope="row">Cross-Connect</th>
+                        <td><a href="{{ object.crossconnect.get_absolute_url }}">{{ object.crossconnect.reference }}</a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">User</th>
+                        <td>
+                            {% if object.user %}
+                                {{ object.user.username }}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Timestamp</th>
+                        <td>{{ object.timestamp }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Field Changed</th>
+                        <td>{{ object.field_changed|default:"—" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col col-md-6">
+        <div class="card">
+            <h5 class="card-header">Changes</h5>
+            <div class="card-body">
+                <table class="table table-hover attr-table">
+                    <tr>
+                        <th scope="row">Old Value</th>
+                        <td><pre>{{ object.old_value|default:"—" }}</pre></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">New Value</th>
+                        <td><pre>{{ object.new_value|default:"—" }}</pre></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        {% if object.reason or object.comments %}
+        <div class="card mt-3">
+            <h5 class="card-header">Additional Information</h5>
+            <div class="card-body">
+                {% if object.reason %}
+                <p><strong>Reason:</strong><br>{{ object.reason }}</p>
+                {% endif %}
+                {% if object.comments %}
+                <p><strong>Comments:</strong><br>{{ object.comments|render_markdown }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

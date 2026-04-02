@@ -1,0 +1,95 @@
+{% extends 'generic/object.html' %}
+{% load helpers %}
+
+{% block content %}
+<div class="row">
+    <div class="col col-md-6">
+        <div class="card">
+            <h5 class="card-header">Billing Details</h5>
+            <div class="card-body">
+                <table class="table table-hover attr-table">
+                    <tr>
+                        <th scope="row">Cross-Connect</th>
+                        <td><a href="{{ object.crossconnect.get_absolute_url }}">{{ object.crossconnect.reference }}</a></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Provider</th>
+                        <td>
+                            {% if object.provider %}
+                                <a href="{{ object.provider.get_absolute_url }}">{{ object.provider }}</a>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Order Reference</th>
+                        <td>{{ object.order_reference|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Invoice Number</th>
+                        <td>{{ object.invoice_number|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Billing Start Date</th>
+                        <td>{{ object.billing_start_date|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Billing End Date</th>
+                        <td>{{ object.billing_end_date|default:"—" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col col-md-6">
+        <div class="card">
+            <h5 class="card-header">Charges</h5>
+            <div class="card-body">
+                <table class="table table-hover attr-table">
+                    <tr>
+                        <th scope="row">Monthly Charge (MRC)</th>
+                        <td>{{ object.monthly_charge|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">One-Time Charge (NRC)</th>
+                        <td>{{ object.one_time_charge|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Expected Charge</th>
+                        <td>{{ object.expected_charge|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Actual Charge</th>
+                        <td>{{ object.actual_charge|default:"—" }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Variance</th>
+                        <td>
+                            {% if object.variance %}
+                                {% if object.variance > 0 %}
+                                    <span class="text-danger">+{{ object.variance }}</span>
+                                {% elif object.variance < 0 %}
+                                    <span class="text-success">{{ object.variance }}</span>
+                                {% else %}
+                                    {{ object.variance }}
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        {% if object.comments %}
+        <div class="card mt-3">
+            <h5 class="card-header">Comments</h5>
+            <div class="card-body">
+                {{ object.comments|render_markdown }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
